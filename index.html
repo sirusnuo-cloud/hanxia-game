@@ -1,0 +1,1619 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>函夏聯合國：人造太陽</title>
+<style>
+/* ============ 基础与画风 ============ */
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+:root{
+  --sky:#7FD4F5;
+  --sky2:#A8E4FB;
+  --ink:#2E3A59;
+  --ink2:#5A6B8C;
+  --cream:#FFF9EE;
+  --coral:#FF7A6B;
+  --coral2:#E85C4C;
+  --gold:#FFC857;
+  --green:#7BC96F;
+  --blue:#4FB3E8;
+  --purple:#9B8CFF;
+  --panel:#FFFDF7;
+}
+html,body{width:100%;height:100%;overflow:hidden;background:#12162E;
+  font-family:"PingFang TC","Hiragino Sans TC","Microsoft JhengHei","Noto Sans TC",system-ui,-apple-system,sans-serif;
+  color:var(--ink);user-select:none;-webkit-user-select:none}
+
+canvas{display:block;position:absolute;inset:0}
+
+/* ============ 屏幕通用 ============ */
+.screen{position:absolute;inset:0;display:none;z-index:10;overflow:hidden}
+.screen.on{display:flex;align-items:center;justify-content:center;animation:fadeIn .35s ease}
+@keyframes fadeIn{from{opacity:0;transform:scale(.98)}to{opacity:1;transform:none}}
+
+/* ============ 标题 ============ */
+#titleScreen{
+  background:radial-gradient(circle at 50% 32%,#B8EEFF 0%,#7FD4F5 42%,#4FA8D8 100%);
+  flex-direction:column;
+}
+#titleScreen::before{
+  content:'';position:absolute;inset:0;
+  background:
+    radial-gradient(circle at 12% 18%,rgba(255,255,255,.75) 0 42px,transparent 43px),
+    radial-gradient(circle at 18% 15%,rgba(255,255,255,.75) 0 30px,transparent 31px),
+    radial-gradient(circle at 82% 12%,rgba(255,255,255,.65) 0 36px,transparent 37px),
+    radial-gradient(circle at 88% 16%,rgba(255,255,255,.65) 0 26px,transparent 27px);
+  animation:clouds 26s linear infinite;
+}
+@keyframes clouds{from{transform:translateX(-24px)}to{transform:translateX(24px)}}
+#titleScreen::after{
+  content:'';position:absolute;left:-10%;right:-10%;bottom:-6%;height:38%;
+  background:radial-gradient(ellipse at 50% 0%,#8FE07A 0%,#6BC95C 55%,#4FA84A 100%);
+  border-radius:50% 50% 0 0/60% 60% 0 0;
+  box-shadow:0 -8px 0 rgba(255,255,255,.28) inset;
+}
+.titleCard{position:relative;z-index:2;text-align:center;padding:0 24px;transform:translateY(-30px)}
+.titleCard h1{
+  font-size:clamp(38px,7vw,74px);letter-spacing:.14em;color:#fff;
+  text-shadow:0 5px 0 #3E8FC4,0 8px 22px rgba(0,0,0,.22);
+  font-weight:900;
+}
+.titleCard h2{
+  font-size:clamp(22px,3.6vw,40px);letter-spacing:.5em;margin-top:10px;
+  color:#FFF3C4;text-shadow:0 3px 0 #E2A23A,0 6px 16px rgba(0,0,0,.18);
+  font-weight:900;
+}
+.titleCard .sub{
+  margin-top:22px;font-size:15px;color:#2C5A78;font-weight:700;letter-spacing:.18em;
+  background:rgba(255,255,255,.72);display:inline-block;padding:8px 22px;border-radius:99px;
+  box-shadow:0 4px 0 rgba(0,0,0,.08)
+}
+.btn{
+  font-family:inherit;font-weight:900;border:none;cursor:pointer;
+  border-radius:99px;transition:transform .12s,filter .12s,box-shadow .12s;
+  letter-spacing:.12em;
+}
+.btn:active{transform:translateY(3px) scale(.99)}
+.btn-main{
+  margin-top:34px;padding:18px 58px;font-size:22px;color:#fff;
+  background:linear-gradient(#FF9A6B,#F76F52);
+  box-shadow:0 7px 0 #C74B34,0 14px 26px rgba(199,75,52,.35);
+  text-shadow:0 2px 0 rgba(0,0,0,.14);
+}
+.btn-main:hover{filter:brightness(1.06)}
+.btn-main:active{box-shadow:0 3px 0 #C74B34}
+
+/* ============ 创角 ============ */
+#createScreen{background:linear-gradient(160deg,#8FD8F2,#5CB7E0 60%,#3E93C8);}
+.panel{
+  background:var(--panel);border-radius:28px;padding:26px 28px;width:min(880px,94vw);
+  max-height:92vh;overflow-y:auto;box-shadow:0 14px 0 rgba(0,0,0,.12),0 30px 60px rgba(0,0,0,.28);
+  animation:pop .3s cubic-bezier(.2,1.4,.5,1);
+  position:relative;
+}
+@keyframes pop{from{transform:scale(.9);opacity:0}to{transform:scale(1);opacity:1}}
+.panel h2{
+  font-size:24px;letter-spacing:.16em;color:var(--ink);text-align:center;margin-bottom:4px;
+}
+.panel .hintline{text-align:center;color:var(--ink2);font-size:13px;margin-bottom:18px;letter-spacing:.08em}
+.panel::-webkit-scrollbar{width:8px}
+.panel::-webkit-scrollbar-thumb{background:#D8DEE9;border-radius:8px}
+
+.row{display:flex;gap:14px;flex-wrap:wrap}
+.field{flex:1;min-width:220px}
+.field label{display:block;font-size:13px;font-weight:800;color:var(--ink2);margin-bottom:7px;letter-spacing:.1em}
+.field input{
+  width:100%;padding:13px 16px;border-radius:16px;border:3px solid #E4EAF2;
+  background:#fff;font-family:inherit;font-size:16px;font-weight:700;color:var(--ink);outline:none;
+  transition:border-color .15s;
+}
+.field input:focus{border-color:#7FD4F5}
+
+.elemRow{display:flex;gap:12px;margin-top:6px}
+.elemCard{
+  flex:1;padding:16px;border-radius:18px;border:3px solid #E4EAF2;background:#fff;
+  cursor:pointer;text-align:center;transition:all .15s;position:relative;overflow:hidden;
+}
+.elemCard:hover{transform:translateY(-2px)}
+.elemCard.sel{border-color:var(--coral);background:#FFF3EF;box-shadow:0 6px 0 rgba(255,122,107,.25)}
+.elemCard .en{font-size:19px;font-weight:900;letter-spacing:.14em}
+.elemCard .ed{font-size:12px;color:var(--ink2);margin-top:5px;line-height:1.5}
+.elemCard[data-elem=nature].sel{border-color:#63C46A;background:#F0FFF0;box-shadow:0 6px 0 rgba(99,196,106,.25)}
+.elemCard[data-elem=tech].sel{border-color:#7B8CFF;background:#F1F3FF;box-shadow:0 6px 0 rgba(123,140,255,.25)}
+
+.attrHead{
+  display:flex;justify-content:space-between;align-items:center;margin:22px 0 10px;
+}
+.attrHead span{font-size:15px;font-weight:900;letter-spacing:.12em;color:var(--ink)}
+.ptsBadge{
+  background:linear-gradient(#FFD770,#FFB930);color:#7A4A00;font-weight:900;
+  padding:7px 18px;border-radius:99px;font-size:15px;box-shadow:0 4px 0 #D9911A;
+  letter-spacing:.08em;
+}
+.attrGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(248px,1fr));gap:9px}
+.attrRow{
+  display:flex;align-items:center;gap:8px;background:#F5F8FC;border-radius:14px;padding:9px 11px;
+  border:2px solid transparent;transition:.15s;
+}
+.attrRow.has{background:#FFF7E4;border-color:#FFDFA0}
+.attrRow .nm{font-size:14px;font-weight:900;width:46px;flex:none;letter-spacing:.06em}
+.attrRow .ds{font-size:10.5px;color:#8794AB;flex:1;line-height:1.3;min-width:0}
+.attrRow .vl{
+  font-size:17px;font-weight:900;width:34px;text-align:center;color:var(--coral2);flex:none;
+  font-variant-numeric:tabular-nums;
+}
+.rb{
+  width:30px;height:30px;border-radius:10px;border:none;cursor:pointer;flex:none;
+  font-size:19px;font-weight:900;line-height:1;color:#fff;font-family:inherit;
+  transition:.12s;display:flex;align-items:center;justify-content:center;
+}
+.rb.plus{background:linear-gradient(#8EDC7A,#5FBF52);box-shadow:0 3px 0 #4A9A3F}
+.rb.minus{background:linear-gradient(#FFA48F,#F0725C);box-shadow:0 3px 0 #C2523F}
+.rb:active{transform:translateY(2px);box-shadow:none}
+.rb:disabled{opacity:.35;cursor:not-allowed;transform:none}
+
+.btn-begin{
+  width:100%;margin-top:22px;padding:17px;font-size:19px;color:#fff;
+  background:linear-gradient(#7DD6F0,#45B0DA);
+  box-shadow:0 7px 0 #2F87AC;text-shadow:0 2px 0 rgba(0,0,0,.12);
+}
+.btn-begin:disabled{background:#C9D3E0;box-shadow:0 7px 0 #A8B4C4;cursor:not-allowed}
+
+/* ============ 世界 HUD ============ */
+#worldScreen{display:none}
+#worldScreen.on{display:block}
+
+.hud{position:absolute;pointer-events:none;z-index:12}
+.hud *{pointer-events:auto}
+
+#hudLeft{top:16px;left:16px;display:flex;flex-direction:column;gap:8px}
+.card{
+  background:rgba(255,253,247,.94);border-radius:18px;padding:11px 15px;
+  box-shadow:0 5px 0 rgba(0,0,0,.10),0 12px 26px rgba(0,0,0,.16);
+  backdrop-filter:blur(8px);
+}
+.pname{font-size:15px;font-weight:900;letter-spacing:.08em;display:flex;align-items:center;gap:8px}
+.lvbadge{
+  background:linear-gradient(#FFD770,#FFB930);color:#7A4A00;font-size:11px;font-weight:900;
+  padding:2px 9px;border-radius:99px;box-shadow:0 2px 0 #D9911A;
+}
+.bar{height:11px;border-radius:99px;background:#E3E9F1;overflow:hidden;margin-top:7px;position:relative}
+.bar i{display:block;height:100%;border-radius:99px;transition:width .35s cubic-bezier(.2,1,.4,1)}
+.bar.hp i{background:linear-gradient(90deg,#FF9B8A,#EF5A48)}
+.bar.mp i{background:linear-gradient(90deg,#9FC6FF,#5C8BE8)}
+.bar .txt{
+  position:absolute;inset:0;font-size:9px;font-weight:900;color:#fff;display:flex;
+  align-items:center;justify-content:center;letter-spacing:.06em;
+  text-shadow:0 1px 2px rgba(0,0,0,.5)
+}
+.miniStats{display:flex;gap:12px;margin-top:7px;font-size:11px;font-weight:800;color:var(--ink2)}
+.miniStats b{color:var(--coral2)}
+
+#hudRight{top:16px;right:16px;display:flex;gap:8px}
+.pill{
+  background:rgba(255,253,247,.94);border-radius:99px;padding:9px 17px;font-size:13px;font-weight:900;
+  box-shadow:0 5px 0 rgba(0,0,0,.10),0 10px 22px rgba(0,0,0,.14);letter-spacing:.05em;
+  display:flex;align-items:center;gap:6px;
+}
+.pill .ico{font-size:15px}
+.pill.gold{color:#B87A00}
+
+#hudBottom{position:absolute;bottom:16px;left:50%;transform:translateX(-50%);z-index:12;display:flex;gap:8px}
+.toolBtn{
+  background:rgba(255,253,247,.94);border:none;border-radius:16px;padding:11px 19px;
+  font-family:inherit;font-size:13px;font-weight:900;color:var(--ink);cursor:pointer;
+  box-shadow:0 5px 0 rgba(0,0,0,.12),0 10px 20px rgba(0,0,0,.14);letter-spacing:.1em;
+  transition:.12s;
+}
+.toolBtn:active{transform:translateY(3px);box-shadow:0 2px 0 rgba(0,0,0,.12)}
+.toolBtn:hover{background:#fff}
+
+#toast{
+  position:absolute;left:50%;top:20%;transform:translate(-50%,-14px);z-index:40;
+  background:rgba(46,58,89,.95);color:#fff;padding:13px 26px;border-radius:18px;
+  font-size:14px;font-weight:800;letter-spacing:.06em;opacity:0;pointer-events:none;
+  transition:.3s;max-width:82vw;text-align:center;line-height:1.5;
+  box-shadow:0 10px 30px rgba(0,0,0,.3)
+}
+#toast.on{opacity:1;transform:translate(-50%,0)}
+
+/* 移动端方向键 */
+#dpad{position:absolute;right:16px;bottom:16px;z-index:14;display:none;
+  grid-template-columns:repeat(3,52px);grid-template-rows:repeat(3,52px);gap:5px}
+#dpad button{
+  background:rgba(255,253,247,.9);border:none;border-radius:15px;font-size:20px;
+  color:var(--ink);font-weight:900;box-shadow:0 4px 0 rgba(0,0,0,.14);cursor:pointer;
+  display:flex;align-items:center;justify-content:center;font-family:inherit;
+}
+#dpad button:active{transform:translateY(3px);box-shadow:none}
+#dpad .sp{visibility:hidden}
+@media (hover:none){#dpad{display:grid}}
+
+/* ============ 战斗 ============ */
+#battleScreen{
+  background:linear-gradient(180deg,#2B3B66 0%,#3E5488 42%,#5E7AB8 70%,#7E9BD0 100%);
+  flex-direction:column;justify-content:flex-end;
+}
+#battleScreen::before{
+  content:'';position:absolute;inset:0;
+  background:
+    radial-gradient(circle at 20% 20%,rgba(255,255,255,.10) 0 70px,transparent 71px),
+    radial-gradient(circle at 78% 14%,rgba(255,255,255,.08) 0 100px,transparent 101px),
+    radial-gradient(circle at 50% 88%,rgba(0,0,0,.22) 0 55%,transparent 56%);
+}
+.battleWrap{position:relative;z-index:2;width:min(960px,96vw);padding-bottom:18px}
+.battleTop{
+  display:flex;align-items:flex-end;justify-content:space-between;gap:14px;
+  padding:0 18px 8px;min-height:44vh;
+}
+.fighterSide{flex:1;max-width:44%;display:flex;flex-direction:column;align-items:center;gap:6px}
+.fighterSide.right{align-items:center}
+.vsBadge{
+  font-size:26px;font-weight:900;color:#FFD770;letter-spacing:.1em;
+  text-shadow:0 4px 0 rgba(0,0,0,.28);align-self:center;opacity:.9;
+  animation:vsPulse 1.8s ease-in-out infinite;
+}
+@keyframes vsPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.12)}}
+
+.champ{position:relative;width:130px;height:150px;transition:.2s}
+.champ .shadow{
+  position:absolute;left:50%;bottom:2px;transform:translateX(-50%);
+  width:78px;height:20px;border-radius:50%;background:rgba(0,0,0,.28);filter:blur(3px)
+}
+.champ .body{
+  position:absolute;left:50%;bottom:14px;transform:translateX(-50%);
+  width:64px;height:74px;border-radius:32px 32px 24px 24px;
+  background:linear-gradient(160deg,#FF9A78,#EE6448);
+  box-shadow:0 0 0 5px rgba(255,255,255,.9) inset,0 8px 0 rgba(0,0,0,.14);
+}
+.champ .head{
+  position:absolute;left:50%;top:8px;transform:translateX(-50%);
+  width:82px;height:78px;border-radius:50%;
+  background:linear-gradient(160deg,#FFE1CE,#FFC9AD);
+  box-shadow:0 0 0 5px rgba(255,255,255,.92) inset,0 6px 0 rgba(0,0,0,.10);
+}
+.champ .eye{
+  position:absolute;width:11px;height:14px;border-radius:50%;background:#2E3A59;top:34px;
+}
+.champ .eye.l{left:24px}.champ .eye.r{right:24px}
+.champ .mouth{
+  position:absolute;width:15px;height:8px;border-radius:0 0 12px 12px;background:#E05A50;
+  left:50%;transform:translateX(-50%);top:54px;
+}
+.champ.enemy .body{background:linear-gradient(160deg,#B98CFF,#7C4DE0);}
+.champ.enemy .head{background:linear-gradient(160deg,#E7D7FF,#C9AEFF);}
+.champ.hit{animation:shake .32s}
+@keyframes shake{
+  0%,100%{transform:translateX(0)}
+  20%{transform:translateX(-12px) rotate(-3deg)}
+  50%{transform:translateX(10px) rotate(3deg)}
+  80%{transform:translateX(-5px)}
+}
+.champ.attack{animation:lunge .36s}
+@keyframes lunge{
+  0%{transform:translateY(0)}
+  40%{transform:translateY(-18px) scale(1.06)}
+  100%{transform:translateY(0)}
+}
+.champ.enemy.attack{animation:lungeE .36s}
+@keyframes lungeE{0%{transform:none}40%{transform:translateY(16px) scale(1.06)}100%{transform:none}}
+.champ.dead{opacity:.32;filter:grayscale(1);transform:rotate(-10deg) translateY(10px);transition:.5s}
+
+.fname{font-size:14px;font-weight:900;color:#fff;letter-spacing:.1em;text-shadow:0 2px 4px rgba(0,0,0,.4)}
+.hpbar{width:min(210px,100%);height:14px;border-radius:99px;background:rgba(0,0,0,.36);overflow:hidden;
+  box-shadow:0 2px 0 rgba(255,255,255,.18) inset}
+.hpbar i{display:block;height:100%;border-radius:99px;transition:width .4s cubic-bezier(.2,1,.4,1);
+  background:linear-gradient(90deg,#7BE88A,#3FC45A)}
+.hpbar.enemy i{background:linear-gradient(90deg,#FF8B7B,#E8453A)}
+.hptext{font-size:11px;font-weight:900;color:#DCE7FF;letter-spacing:.05em}
+
+.battleLog{
+  background:rgba(10,16,38,.72);border-radius:20px;padding:13px 18px;height:118px;
+  overflow-y:auto;color:#D9E4FF;font-size:13px;line-height:1.75;font-weight:700;
+  box-shadow:0 0 0 3px rgba(255,255,255,.10) inset;margin-bottom:12px;
+  letter-spacing:.02em;
+}
+.battleLog .dmg{color:#FFD770;font-weight:900}
+.battleLog .crit{color:#FF8B7B}
+.battleLog .heal{color:#7BE88A}
+.battleLog .miss{color:#8FA4CC}
+.battleLog::-webkit-scrollbar{width:6px}
+.battleLog::-webkit-scrollbar-thumb{background:rgba(255,255,255,.2);border-radius:6px}
+
+.battleActions{display:flex;gap:10px;justify-content:center}
+.battleActions button{
+  font-family:inherit;flex:1;max-width:190px;padding:15px 6px;border-radius:18px;border:none;
+  font-size:16px;font-weight:900;letter-spacing:.12em;color:#fff;cursor:pointer;
+  background:linear-gradient(#7DD6F0,#45B0DA);box-shadow:0 6px 0 #2F87AC;
+  text-shadow:0 2px 0 rgba(0,0,0,.14);transition:.12s;
+}
+.battleActions button[data-act=skill]{background:linear-gradient(#B49AFF,#8A6BF0);box-shadow:0 6px 0 #6A4EC4}
+.battleActions button[data-act=flee]{background:linear-gradient(#C3CBD8,#9AA6BA);box-shadow:0 6px 0 #7A879C}
+.battleActions button:active{transform:translateY(4px);box-shadow:none}
+.battleActions button:disabled{opacity:.45;cursor:not-allowed;transform:none}
+
+/* ============ 弹窗 ============ */
+#modal{
+  position:absolute;inset:0;z-index:60;display:none;align-items:center;justify-content:center;
+  background:rgba(18,22,46,.62);backdrop-filter:blur(4px);padding:18px;
+}
+#modal.on{display:flex;animation:fadeIn .22s}
+.modalCard{
+  background:var(--panel);border-radius:26px;padding:24px 26px;width:min(560px,94vw);max-height:88vh;
+  overflow-y:auto;box-shadow:0 16px 50px rgba(0,0,0,.4);
+  animation:pop .28s cubic-bezier(.2,1.4,.5,1)
+}
+.modalCard h3{font-size:19px;letter-spacing:.14em;margin-bottom:14px;text-align:center}
+.modalCard::-webkit-scrollbar{width:7px}
+.modalCard::-webkit-scrollbar-thumb{background:#D8DEE9;border-radius:8px}
+.statLine{
+  display:flex;justify-content:space-between;padding:8px 12px;border-radius:11px;
+  font-size:13.5px;font-weight:800;background:#F5F8FC;margin-bottom:5px;
+}
+.statLine span:last-child{color:var(--coral2)}
+.modalClose{
+  display:block;width:100%;margin-top:16px;padding:13px;border-radius:15px;border:none;
+  font-family:inherit;font-size:15px;font-weight:900;letter-spacing:.14em;color:#fff;cursor:pointer;
+  background:linear-gradient(#7DD6F0,#45B0DA);box-shadow:0 5px 0 #2F87AC;
+}
+.modalClose:active{transform:translateY(3px);box-shadow:none}
+
+/* 事件卡 */
+.eventCard{
+  background:var(--panel);border-radius:26px;padding:26px 28px;width:min(470px,92vw);text-align:center;
+  box-shadow:0 16px 50px rgba(0,0,0,.4);animation:pop .28s cubic-bezier(.2,1.4,.5,1)
+}
+.eventCard .emo{font-size:46px;margin-bottom:8px}
+.eventCard h3{font-size:19px;letter-spacing:.12em;margin-bottom:9px}
+.eventCard p{font-size:13.5px;color:var(--ink2);line-height:1.7;margin-bottom:18px;font-weight:600}
+.eventCard .acts{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+.eventCard .acts button{
+  flex:1;min-width:110px;padding:13px;border-radius:15px;border:none;font-family:inherit;
+  font-size:14px;font-weight:900;letter-spacing:.1em;cursor:pointer;color:#fff;
+  background:linear-gradient(#7DD6F0,#45B0DA);box-shadow:0 5px 0 #2F87AC;transition:.12s;
+}
+.eventCard .acts button.alt{background:linear-gradient(#C3CBD8,#9AA6BA);box-shadow:0 5px 0 #7A879C}
+.eventCard .acts button.danger{background:linear-gradient(#FF9A78,#EE6448);box-shadow:0 5px 0 #BC4A32}
+.eventCard .acts button:active{transform:translateY(3px);box-shadow:none}
+</style>
+</head>
+<body>
+
+<canvas id="cv"></canvas>
+
+<!-- ============ 标题 ============ -->
+<div id="titleScreen" class="screen on">
+  <div class="titleCard">
+    <h1>函夏聯合國</h1>
+    <h2>人造太陽</h2>
+    <div class="sub">C O D E　特　工　招　募</div>
+    <br>
+    <button class="btn btn-main" id="btnStart">開 始 冒 險</button>
+  </div>
+</div>
+
+<!-- ============ 创角 ============ -->
+<div id="createScreen" class="screen">
+  <div class="panel">
+    <h2>特 工 檔 案</h2>
+    <div class="hintline">填寫代號、選擇元素屬性，並分配 20 點「塑」至 11 項基礎屬性</div>
+
+    <div class="row">
+      <div class="field">
+        <label>代號 NAME</label>
+        <input id="inName" maxlength="8" placeholder="輸入你的姓名" autocomplete="off">
+      </div>
+    </div>
+
+    <div class="field" style="margin-top:16px">
+      <label>元素屬性 ELEMENT</label>
+      <div class="elemRow">
+        <div class="elemCard" data-elem="nature">
+          <div class="en">自 然</div>
+          <div class="ed">金木水火土風雷冰光暗<br>均衡、回復與控制</div>
+        </div>
+        <div class="elemCard" data-elem="tech">
+          <div class="en">科 技</div>
+          <div class="ed">核・鐳射・裂變・進化・星核<br>高爆發與穿透</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="attrHead">
+      <span>屬性分配</span>
+      <div class="ptsBadge">剩餘塑 <span id="ptsLeft">20</span></div>
+    </div>
+    <div class="attrGrid" id="attrGrid"></div>
+
+    <button class="btn btn-begin" id="btnBegin" disabled>確 認 並 出 發</button>
+  </div>
+</div>
+
+<!-- ============ 世界 ============ -->
+<div id="worldScreen" class="screen">
+  <div class="hud" id="hudLeft">
+    <div class="card">
+      <div class="pname"><span id="hudName">特工</span><span class="lvbadge" id="hudLv">Lv.1</span></div>
+      <div class="bar hp"><i id="hudHp" style="width:100%"></i><div class="txt" id="hudHpTxt">100/100</div></div>
+      <div class="bar mp"><i id="hudMp" style="width:100%"></i><div class="txt" id="hudMpTxt">0/0</div></div>
+      <div class="miniStats">
+        <div>物攻 <b id="hudAtk">0</b></div>
+        <div>移速 <b id="hudSpd">0</b></div>
+        <div>視力 <b id="hudSight">0</b></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="hud" id="hudRight">
+    <div class="pill gold"><span class="ico">🪙</span><span id="hudCoin">100</span></div>
+    <div class="pill"><span class="ico">✦</span><span id="hudShu">0</span></div>
+  </div>
+
+  <div id="hudBottom">
+    <button class="toolBtn" id="btnStat">角色卡</button>
+    <button class="toolBtn" id="btnBag">背包</button>
+    <button class="toolBtn" id="btnQuest">任務</button>
+  </div>
+
+  <div id="dpad">
+    <button class="sp"></button><button data-dir="up">▲</button><button class="sp"></button>
+    <button data-dir="left">◀</button><button class="sp"></button><button data-dir="right">▶</button>
+    <button class="sp"></button><button data-dir="down">▼</button><button class="sp"></button>
+  </div>
+
+  <div id="toast"></div>
+</div>
+
+<!-- ============ 战斗 ============ -->
+<div id="battleScreen" class="screen">
+  <div class="battleWrap">
+    <div class="battleTop">
+      <div class="fighterSide">
+        <div class="champ" id="pChamp">
+          <div class="shadow"></div>
+          <div class="body"></div>
+          <div class="head"><div class="eye l"></div><div class="eye r"></div><div class="mouth"></div></div>
+        </div>
+        <div class="fname" id="battlePName">特工</div>
+        <div class="hpbar"><i id="battlePHp" style="width:100%"></i></div>
+        <div class="hptext" id="battlePHpTxt">100 / 100</div>
+      </div>
+
+      <div class="vsBadge">VS</div>
+
+      <div class="fighterSide right">
+        <div class="champ enemy" id="eChamp">
+          <div class="shadow"></div>
+          <div class="body"></div>
+          <div class="head"><div class="eye l"></div><div class="eye r"></div><div class="mouth"></div></div>
+        </div>
+        <div class="fname" id="battleEName">輻射鼠</div>
+        <div class="hpbar enemy"><i id="battleEHp" style="width:100%"></i></div>
+        <div class="hptext" id="battleEHpTxt">60 / 60</div>
+      </div>
+    </div>
+
+    <div class="battleLog" id="battleLog"></div>
+    <div class="battleActions" id="battleActions">
+      <button data-act="attack">攻 擊</button>
+      <button data-act="skill">技 能</button>
+      <button data-act="flee">逃 跑</button>
+    </div>
+  </div>
+</div>
+
+<!-- ============ 通用弹窗 ============ -->
+<div id="modal"><div class="modalCard" id="modalCard"></div></div>
+
+<script>
+/* ==========================================================
+   工具
+   ========================================================== */
+const $ = s => document.querySelector(s);
+const cv = $('#cv');
+const ctx = cv.getContext('2d');
+let W = innerWidth, H = innerHeight;
+
+const ri = (a,b)=>Math.floor(Math.random()*(b-a+1))+a;
+const rf = (a,b)=>Math.random()*(b-a)+a;
+const clamp = (v,a,b)=>Math.max(a,Math.min(b,v));
+const pick = a=>a[Math.floor(Math.random()*a.length)];
+
+function mulberry32(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+
+function rr(c,x,y,w,h,r){
+  r = Math.min(r, w/2, h/2);
+  if(c.roundRect){c.beginPath();c.roundRect(x,y,w,h,r);return;}
+  c.beginPath();
+  c.moveTo(x+r,y);
+  c.arcTo(x+w,y,x+w,y+h,r);
+  c.arcTo(x+w,y+h,x,y+h,r);
+  c.arcTo(x,y+h,x,y,r);
+  c.arcTo(x,y,x+w,y,r);
+  c.closePath();
+}
+
+function resize(){
+  const dpr = Math.min(devicePixelRatio||1, 2);
+  W = innerWidth; H = innerHeight;
+  cv.width = W*dpr; cv.height = H*dpr;
+  cv.style.width = W+'px'; cv.style.height = H+'px';
+  ctx.setTransform(dpr,0,0,dpr,0,0);
+}
+addEventListener('resize', resize); resize();
+
+/* ==========================================================
+   常量
+   ========================================================== */
+const TS = 64;
+const MW = 30, MH = 24;
+
+const ATTRS = [
+  {k:'hp',    n:'生命', d:'生命塑 × 20 = 生命值'},
+  {k:'patk',  n:'物攻', d:'物理傷害基準'},
+  {k:'matk',  n:'法攻', d:'法術傷害基準'},
+  {k:'aspd',  n:'攻速', d:'二次攻擊率'},
+  {k:'mspd',  n:'移速', d:'閃避率／逃跑率'},
+  {k:'pdef',  n:'物防', d:'物理防禦數值'},
+  {k:'mdef',  n:'法防', d:'法術防禦數值'},
+  {k:'charm', n:'魅力', d:'交涉成功率（上限80）'},
+  {k:'sight', n:'視力', d:'視野半徑（每5點+1）'},
+  {k:'spirit',n:'精神', d:'精神力 = 精神塑 × 1000'},
+  {k:'elem',  n:'元素', d:'元素值上限 = 元素塑 × 10'},
+];
+
+const MONSTERS = {
+  1:[
+    {n:'輻射鼠',  emo:'🐀', hp:3,  atk:4,  def:2, coin:[10,28]},
+    {n:'鏽蝕犬',  emo:'🐕', hp:3,  atk:5,  def:1, coin:[12,30]},
+    {n:'廢料蟲',  emo:'🐛', hp:4,  atk:3,  def:2, coin:[10,26]},
+  ],
+  2:[
+    {n:'變異鴉',  emo:'🐦‍⬛', hp:6, atk:7, def:3, coin:[24,52]},
+    {n:'拾荒者',  emo:'🥷', hp:7, atk:6, def:4, coin:[26,56]},
+    {n:'輻射蜥',  emo:'🦎', hp:6, atk:8, def:3, coin:[22,50]},
+  ],
+  3:[
+    {n:'守衛機甲',emo:'🤖', hp:11,atk:11,def:6, coin:[60,120]},
+    {n:'裂變獸',  emo:'🐗', hp:12,atk:10,def:5, coin:[70,130]},
+    {n:'幽靈特工',emo:'👤', hp:10,atk:12,def:6, coin:[65,125]},
+  ],
+  4:[
+    {n:'星核造物',emo:'💠', hp:17,atk:15,def:8, coin:[180,420]},
+    {n:'深淵行者',emo:'🌑', hp:18,atk:14,def:9, coin:[200,460]},
+    {n:'毀滅者',  emo:'☄️', hp:16,atk:16,def:8, coin:[190,440]},
+  ]
+};
+
+const ELEM_SKILL = {
+  nature: {n:'藤蔓纏繞', emo:'🌿', cost:8, dmg:1.5, eff:'tangle', desc:'造成 150% 法術傷害並纏繞 2 回合'},
+  tech:   {n:'鐳射掃射', emo:'⚡', cost:8, dmg:2.0, eff:null,    desc:'造成 200% 法術傷害，無視 30% 防禦'},
+};
+
+const COL = {
+  water:'#3FA9E0', waterD:'#2E8BC0',
+  sand:'#F2DFA0',  sandD:'#E3C97F',
+  grass:'#84CE6E', grassD:'#6CB958',
+  forest:'#5CB865',forestD:'#43924D',
+  road:'#EBDCAF',  roadD:'#D9C68E',
+  rock:'#B3ABA1',  rockD:'#948C82',
+  fog:'#1A1D3A',
+};
+
+/* ==========================================================
+   全局状态
+   ========================================================== */
+let S = {
+  screen:'title',
+  player:null,
+  map:null,
+  cam:{x:0,y:0},
+  battle:null,
+  quests:[],
+  keys:{},
+  lastMove:0,
+};
+
+/* ==========================================================
+   地图生成
+   ========================================================== */
+function makeMap(){
+  const rng = mulberry32(20240607);
+  const t = [];
+  for(let y=0;y<MH;y++){
+    const row=[];
+    for(let x=0;x<MW;x++){
+      row.push({type:'water',danger:0,explored:false,v:rng()});
+    }
+    t.push(row);
+  }
+  // 岛屿轮廓
+  for(let y=0;y<MH;y++)for(let x=0;x<MW;x++){
+    const nx=(x/(MW-1))*2-1, ny=(y/(MH-1))*2-1;
+    let d = Math.sqrt(nx*nx*0.92 + ny*ny*1.18);
+    d += Math.sin(x*0.52+1.1)*Math.cos(y*0.63)*0.075;
+    d += Math.sin(x*1.27-y*0.88)*0.035;
+    const c = t[y][x];
+    if(d>0.96){ c.type='water'; c.danger=0; }
+    else if(d>0.855){ c.type='sand'; c.danger=1; }
+    else { c.type='grass'; c.danger=1; }
+  }
+  // 森林 / 山脈
+  for(let y=1;y<MH-1;y++)for(let x=1;x<MW-1;x++){
+    const c=t[y][x];
+    if(c.type!=='grass') continue;
+    const nx=(x/(MW-1))*2-1, ny=(y/(MH-1))*2-1;
+    const d=Math.sqrt(nx*nx+ny*ny);
+    const r=rng();
+    if(r < 0.055 + d*0.16){ c.type='forest'; c.danger=2; }
+    else if(r < 0.075 + d*0.20){ c.type='mountain'; c.danger=3; }
+  }
+  // 道路
+  let wy = 12;
+  for(let x=0;x<MW;x++){
+    if(rng()<0.16) wy = clamp(wy + (rng()<0.5?-1:1), 2, MH-3);
+    for(let dy=0;dy<=0;dy++){
+      const c = t[clamp(wy+dy,0,MH-1)][x];
+      if(c && c.type!=='water'){ c.type='road'; c.danger=0; }
+    }
+    // 拓宽
+    const c2 = t[clamp(wy+1,0,MH-1)][x];
+    if(c2 && c2.type!=='water' && rng()<0.6){ c2.type='road'; c2.danger=0; }
+  }
+  let wx = 15;
+  for(let y=0;y<MH;y++){
+    if(rng()<0.16) wx = clamp(wx + (rng()<0.5?-1:1), 2, MW-3);
+    const c = t[y][wx];
+    if(c && c.type!=='water'){ c.type='road'; c.danger=0; }
+  }
+  // 起始城镇
+  const sx=15, sy=12;
+  for(let y=sy-1;y<=sy+1;y++)for(let x=sx-1;x<=sx+1;x++){
+    const c=t[y]?.[x];
+    if(c && c.type!=='water'){ c.type='road'; c.danger=0; }
+  }
+  t[sy][sx].type='town';
+
+  return {w:MW,h:MH,t,start:{x:sx,y:sy}};
+}
+
+/* ==========================================================
+   角色
+   ========================================================== */
+function newPlayer(name, elem, attrs){
+  const p = {
+    name, elem,
+    a: {...attrs},
+    level: 1,
+    shu: 0,
+    coin: 100,
+    gx: 0, gy: 0,
+    px: 0, py: 0,
+    facing: 'down',
+    moving: false,
+    bag: [],
+    weapon: null,
+    skills: [],
+    state: {},
+    buffs: [],
+    xp: 0,
+  };
+  recalc(p);
+  p.hp = p.maxHp; p.mp = p.maxMp; p.ep = p.maxEp;
+  p.weapon = {name:'F級 應急短刃', atk:2, id:'0000000341'};
+  p.skills.push({...ELEM_SKILL[elem], cd:0, type:'elem'});
+  return p;
+}
+
+function recalc(p){
+  p.maxHp  = p.a.hp * 20;
+  p.maxMp  = p.a.spirit * 1000;
+  p.maxEp  = p.a.elem * 10;
+  p.defVal = Math.floor(p.a.pdef * 0.1);
+  p.mdefVal= Math.floor(p.a.mdef * 0.1);
+  p.evade  = Math.min(0.8, p.a.mspd * 0.01);
+  p.fleeRate = Math.min(0.8, p.a.mspd * 0.01);
+  p.atkBase = p.a.patk + (p.weapon ? p.weapon.atk : 0);
+}
+
+/* ==========================================================
+   雾 / 视野
+   ========================================================== */
+function fogRadius(){
+  const p = S.player;
+  return Math.min(5, 1 + Math.floor(p.a.sight/5));
+}
+
+/* ==========================================================
+   绘制
+   ========================================================== */
+let time = 0;
+
+function drawTile(x, y, c, dim){
+  const s = TS;
+  const sx = x*s, sy = y*s;
+
+  if(c.type==='water'){
+    ctx.fillStyle = COL.water;
+    ctx.fillRect(sx,sy,s,s);
+    ctx.fillStyle = 'rgba(255,255,255,.18)';
+    const off = Math.sin(time*0.0016 + x*0.9 + y*0.6)*7;
+    ctx.beginPath(); ctx.ellipse(sx+s*0.32+off, sy+s*0.36, s*0.15, s*0.045, 0,0,7); ctx.fill();
+    ctx.beginPath(); ctx.ellipse(sx+s*0.68-off, sy+s*0.68, s*0.12, s*0.038, 0,0,7); ctx.fill();
+  }
+  else if(c.type==='sand'){
+    ctx.fillStyle = COL.sand; ctx.fillRect(sx,sy,s,s);
+    ctx.fillStyle = 'rgba(200,170,90,.22)';
+    ctx.beginPath(); ctx.arc(sx+s*(0.25+c.v*0.5), sy+s*(0.3+c.v*0.4), s*0.045,0,7); ctx.fill();
+    ctx.beginPath(); ctx.arc(sx+s*(0.55+c.v*0.3), sy+s*(0.65-c.v*0.2), s*0.032,0,7); ctx.fill();
+  }
+  else if(c.type==='road'){
+    ctx.fillStyle = COL.road; ctx.fillRect(sx,sy,s,s);
+    ctx.fillStyle = 'rgba(180,155,90,.20)';
+    ctx.beginPath(); ctx.arc(sx+s*0.3, sy+s*0.35, s*0.05,0,7); ctx.fill();
+    ctx.beginPath(); ctx.arc(sx+s*0.72, sy+s*0.68, s*0.04,0,7); ctx.fill();
+  }
+  else if(c.type==='town'){
+    ctx.fillStyle = COL.grass; ctx.fillRect(sx,sy,s,s);
+    // 建筑
+    ctx.fillStyle = '#E8D2A6';
+    rr(ctx, sx+s*0.14, sy+s*0.30, s*0.72, s*0.55, 10); ctx.fill();
+    ctx.fillStyle = '#D9634B';
+    ctx.beginPath();
+    ctx.moveTo(sx+s*0.06, sy+s*0.34);
+    ctx.lineTo(sx+s*0.5, sy+s*0.06);
+    ctx.lineTo(sx+s*0.94, sy+s*0.34);
+    ctx.closePath(); ctx.fill();
+    ctx.fillStyle = '#7FB8E8';
+    rr(ctx, sx+s*0.4, sy+s*0.50, s*0.2, s*0.2, 4); ctx.fill();
+    ctx.fillStyle = '#8A6A4A';
+    rr(ctx, sx+s*0.20, sy+s*0.60, s*0.16, s*0.25, 4); ctx.fill();
+  }
+  else if(c.type==='forest'){
+    ctx.fillStyle = COL.grass; ctx.fillRect(sx,sy,s,s);
+    ctx.fillStyle = 'rgba(0,0,0,.10)';
+    ctx.beginPath(); ctx.ellipse(sx+s*0.5, sy+s*0.82, s*0.26, s*0.09,0,0,7); ctx.fill();
+    // 树干
+    ctx.fillStyle = '#8A5A3B';
+    rr(ctx, sx+s*0.46, sy+s*0.55, s*0.09, s*0.24, 3); ctx.fill();
+    // 树冠
+    ctx.fillStyle = COL.forestD;
+    ctx.beginPath(); ctx.arc(sx+s*0.5, sy+s*0.44, s*0.28,0,7); ctx.fill();
+    ctx.fillStyle = COL.forest;
+    ctx.beginPath(); ctx.arc(sx+s*0.42, sy+s*0.37, s*0.20,0,7); ctx.fill();
+    ctx.beginPath(); ctx.arc(sx+s*0.60, sy+s*0.42, s*0.16,0,7); ctx.fill();
+    ctx.fillStyle = 'rgba(255,255,255,.22)';
+    ctx.beginPath(); ctx.arc(sx+s*0.36, sy+s*0.30, s*0.07,0,7); ctx.fill();
+  }
+  else if(c.type==='mountain'){
+    ctx.fillStyle = COL.grass; ctx.fillRect(sx,sy,s,s);
+    ctx.fillStyle = COL.rockD;
+    ctx.beginPath();
+    ctx.moveTo(sx+s*0.5, sy+s*0.14);
+    ctx.lineTo(sx+s*0.92, sy+s*0.84);
+    ctx.lineTo(sx+s*0.08, sy+s*0.84);
+    ctx.closePath(); ctx.fill();
+    ctx.fillStyle = COL.rock;
+    ctx.beginPath();
+    ctx.moveTo(sx+s*0.5, sy+s*0.14);
+    ctx.lineTo(sx+s*0.78, sy+s*0.62);
+    ctx.lineTo(sx+s*0.30, sy+s*0.62);
+    ctx.closePath(); ctx.fill();
+    ctx.fillStyle = '#FFFFFF';
+    ctx.beginPath();
+    ctx.moveTo(sx+s*0.5, sy+s*0.14);
+    ctx.lineTo(sx+s*0.60, sy+s*0.36);
+    ctx.lineTo(sx+s*0.40, sy+s*0.36);
+    ctx.closePath(); ctx.fill();
+  }
+  else { // grass
+    ctx.fillStyle = COL.grass; ctx.fillRect(sx,sy,s,s);
+    ctx.fillStyle = COL.grassD;
+    const n = (x*7+y*13)%3;
+    for(let i=0;i<2;i++){
+      const gx = sx + s*(0.22 + ((x*0.37+i*0.41+c.v)%1)*0.56);
+      const gy = sy + s*(0.24 + ((y*0.53+i*0.29+c.v)%1)*0.52);
+      ctx.beginPath();
+      ctx.ellipse(gx, gy, s*0.055, s*0.028, 0.5, 0, 7); ctx.fill();
+    }
+  }
+
+  if(dim){
+    ctx.fillStyle = 'rgba(14,16,40,.55)';
+    ctx.fillRect(sx,sy,s,s);
+  }
+}
+
+function drawPlayerSprite(x, y, s, t, moving){
+  const bob = moving ? Math.abs(Math.sin(t*0.014))*5 : Math.sin(t*0.003)*2;
+
+  // 影子
+  ctx.fillStyle = 'rgba(0,0,0,.22)';
+  ctx.beginPath();
+  ctx.ellipse(x, y + s*0.30, s*0.24, s*0.09, 0, 0, 7); ctx.fill();
+
+  const cy = y - bob;
+
+  // 身体
+  const bodyCol = S.player.elem==='nature' ? '#7BC96F' : '#8A9BFF';
+  const bodyCol2= S.player.elem==='nature' ? '#5EAE52' : '#6B7BE8';
+  ctx.fillStyle = bodyCol2;
+  rr(ctx, x-s*0.19, cy+s*0.02, s*0.38, s*0.30, s*0.13); ctx.fill();
+  ctx.fillStyle = bodyCol;
+  rr(ctx, x-s*0.17, cy-s*0.02, s*0.34, s*0.28, s*0.12); ctx.fill();
+
+  // 头
+  ctx.fillStyle = '#FFE1CE';
+  ctx.beginPath(); ctx.arc(x, cy - s*0.19, s*0.21, 0, 7); ctx.fill();
+  ctx.strokeStyle = '#E8BFA8'; ctx.lineWidth = 2; ctx.stroke();
+
+  // 头发
+  ctx.fillStyle = S.player.elem==='nature' ? '#4E9A45' : '#4A56B8';
+  ctx.beginPath();
+  ctx.arc(x, cy - s*0.21, s*0.215, Math.PI*1.04, Math.PI*1.96);
+  ctx.fill();
+
+  // 眼睛
+  const dir = S.player.facing;
+  const eo = dir==='left' ? -3 : dir==='right' ? 3 : 0;
+  ctx.fillStyle = '#2E3A59';
+  ctx.beginPath(); ctx.arc(x - s*0.075 + eo, cy - s*0.17, s*0.032,0,7); ctx.fill();
+  ctx.beginPath(); ctx.arc(x + s*0.075 + eo, cy - s*0.17, s*0.032,0,7); ctx.fill();
+  ctx.fillStyle = '#fff';
+  ctx.beginPath(); ctx.arc(x - s*0.085 + eo, cy - s*0.18, s*0.011,0,7); ctx.fill();
+  ctx.beginPath(); ctx.arc(x + s*0.065 + eo, cy - s*0.18, s*0.011,0,7); ctx.fill();
+
+  // 腮红
+  ctx.fillStyle = 'rgba(255,150,140,.45)';
+  ctx.beginPath(); ctx.arc(x - s*0.135 + eo, cy - s*0.13, s*0.035,0,7); ctx.fill();
+  ctx.beginPath(); ctx.arc(x + s*0.135 + eo, cy - s*0.13, s*0.035,0,7); ctx.fill();
+}
+
+function draw(){
+  ctx.fillStyle = '#10132C';
+  ctx.fillRect(0,0,W,H);
+
+  if(!S.map || !S.player){ return; }
+
+  const p = S.player;
+  const R = fogRadius();
+  const cx = p.gx, cy = p.gy;
+
+  // 更新已探索
+  for(let y=cy-R;y<=cy+R;y++)for(let x=cx-R;x<=cx+R;x++){
+    if(x<0||y<0||x>=MW||y>=MH) continue;
+    if(Math.hypot(x-cx,y-cy) > R+0.45) continue;
+    S.map.t[y][x].explored = true;
+  }
+
+  // 相机
+  const mapW = MW*TS, mapH = MH*TS;
+  let tcx = (p.px+0.5)*TS - W/2;
+  let tcy = (p.py+0.5)*TS - H/2;
+  if(mapW > W) tcx = clamp(tcx, 0, mapW-W); else tcx = (mapW-W)/2;
+  if(mapH > H) tcy = clamp(tcy, 0, mapH-H); else tcy = (mapH-H)/2;
+  S.cam.x += (tcx - S.cam.x)*0.14;
+  S.cam.y += (tcy - S.cam.y)*0.14;
+
+  const ox = Math.round(S.cam.x), oy = Math.round(S.cam.y);
+
+  // 可见范围计算
+  const vis = new Set();
+  for(let y=cy-R;y<=cy+R;y++)for(let x=cx-R;x<=cx+R;x++){
+    if(x<0||y<0||x>=MW||y>=MH) continue;
+    if(Math.hypot(x-cx,y-cy) > R+0.45) continue;
+    vis.add(x+','+y);
+  }
+
+  const x0 = Math.max(0, Math.floor(ox/TS)-1);
+  const x1 = Math.min(MW-1, Math.ceil((ox+W)/TS)+1);
+  const y0 = Math.max(0, Math.floor(oy/TS)-1);
+  const y1 = Math.min(MH-1, Math.ceil((oy+H)/TS)+1);
+
+  ctx.save();
+  ctx.translate(-ox, -oy);
+
+  for(let y=y0;y<=y1;y++){
+    for(let x=x0;x<=x1;x++){
+      const c = S.map.t[y][x];
+      if(!c.explored) continue;
+      const inVis = vis.has(x+','+y);
+      drawTile(x, y, c, !inVis);
+    }
+  }
+
+  // 未探索的迷雾
+  for(let y=y0;y<=y1;y++){
+    for(let x=x0;x<=x1;x++){
+      const c = S.map.t[y][x];
+      if(c.explored) continue;
+      ctx.fillStyle = COL.fog;
+      ctx.fillRect(x*TS, y*TS, TS, TS);
+      // 星点
+      if((x*13+y*7)%11===0){
+        ctx.fillStyle = 'rgba(150,170,255,.28)';
+        ctx.beginPath();
+        ctx.arc(x*TS+TS*0.5, y*TS+TS*0.5, 2.2, 0, 7); ctx.fill();
+      }
+    }
+  }
+
+  // 玩家
+  const psx = p.px*TS + TS/2;
+  const psy = p.py*TS + TS/2;
+  drawPlayerSprite(psx, psy, TS, time, p.moving);
+
+  // 光照
+  const grd = ctx.createRadialGradient(psx, psy, TS*1.2, psx, psy, (R+1.2)*TS);
+  grd.addColorStop(0,'rgba(255,240,180,0)');
+  grd.addColorStop(1,'rgba(10,14,40,.34)');
+  ctx.fillStyle = grd;
+  ctx.fillRect(ox, oy, W, H);
+
+  ctx.restore();
+
+  // 屏幕暗角
+  const vg = ctx.createRadialGradient(W/2,H/2,Math.min(W,H)*0.35,W/2,H/2,Math.max(W,H)*0.75);
+  vg.addColorStop(0,'rgba(0,0,0,0)');
+  vg.addColorStop(1,'rgba(8,10,28,.42)');
+  ctx.fillStyle = vg;
+  ctx.fillRect(0,0,W,H);
+}
+
+/* ==========================================================
+   游戏循环
+   ========================================================== */
+function loop(t){
+  time = t;
+  if(S.player && S.player.moving){
+    S.player.px += (S.player.gx - S.player.px)*0.30;
+    S.player.py += (S.player.gy - S.player.py)*0.30;
+    if(Math.abs(S.player.gx-S.player.px)<0.01 && Math.abs(S.player.gy-S.player.py)<0.01){
+      S.player.px = S.player.gx;
+      S.player.py = S.player.gy;
+      S.player.moving = false;
+    }
+  }
+  if(S.screen==='world') draw();
+  requestAnimationFrame(loop);
+}
+requestAnimationFrame(loop);
+
+/* ==========================================================
+   屏幕切换
+   ========================================================== */
+function showScreen(id){
+  document.querySelectorAll('.screen').forEach(e=>e.classList.remove('on'));
+  if(id) $('#'+id).classList.add('on');
+  S.screen = id;
+}
+
+/* ==========================================================
+   Toast
+   ========================================================== */
+let toastTimer = null;
+function toast(msg, dur=2200){
+  const el = $('#toast');
+  el.innerHTML = msg;
+  el.classList.add('on');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(()=>el.classList.remove('on'), dur);
+}
+
+/* ==========================================================
+   创角
+   ========================================================== */
+let createState = { elem:null, attrs:{} };
+ATTRS.forEach(a=>createState.attrs[a.k]=0);
+const TOTAL_PTS = 20;
+
+function buildAttrUI(){
+  const g = $('#attrGrid');
+  g.innerHTML = '';
+  ATTRS.forEach(a=>{
+    const row = document.createElement('div');
+    row.className='attrRow';
+    row.dataset.k = a.k;
+    row.innerHTML = `
+      <div class="nm">${a.n}</div>
+      <button class="rb minus" data-k="${a.k}" data-d="-1">−</button>
+      <div class="vl" id="vl_${a.k}">0</div>
+      <button class="rb plus" data-k="${a.k}" data-d="1">+</button>
+      <div class="ds">${a.d}</div>
+    `;
+    g.appendChild(row);
+  });
+  g.querySelectorAll('.rb').forEach(b=>{
+    b.addEventListener('click', ()=>{
+      const k = b.dataset.k, d = +b.dataset.d;
+      if(d>0 && ptsLeft()<=0) return;
+      if(d<0 && createState.attrs[k]<=0) return;
+      createState.attrs[k] += d;
+      refreshAttrUI();
+    });
+  });
+}
+
+function ptsLeft(){
+  return TOTAL_PTS - Object.values(createState.attrs).reduce((a,b)=>a+b,0);
+}
+
+function refreshAttrUI(){
+  const left = ptsLeft();
+  $('#ptsLeft').textContent = left;
+  ATTRS.forEach(a=>{
+    const v = createState.attrs[a.k];
+    $('#vl_'+a.k).textContent = v;
+    const row = document.querySelector(`.attrRow[data-k="${a.k}"]`);
+    row.classList.toggle('has', v>0);
+    row.querySelector('.plus').disabled = (left<=0);
+    row.querySelector('.minus').disabled = (v<=0);
+  });
+  const nameOk = $('#inName').value.trim().length > 0;
+  const elemOk = !!createState.elem;
+  $('#btnBegin').disabled = !(nameOk && elemOk && left===0);
+}
+
+buildAttrUI();
+refreshAttrUI();
+
+$('#inName').addEventListener('input', refreshAttrUI);
+
+document.querySelectorAll('.elemCard').forEach(c=>{
+  c.addEventListener('click', ()=>{
+    document.querySelectorAll('.elemCard').forEach(x=>x.classList.remove('sel'));
+    c.classList.add('sel');
+    createState.elem = c.dataset.elem;
+    refreshAttrUI();
+  });
+});
+
+$('#btnStart').addEventListener('click', ()=>{
+  showScreen('createScreen');
+});
+
+$('#btnBegin').addEventListener('click', ()=>{
+  const name = $('#inName').value.trim() || '無名特工';
+  const p = newPlayer(name, createState.elem, createState.attrs);
+  S.player = p;
+  S.map = makeMap();
+  p.gx = S.map.start.x; p.gy = S.map.start.y;
+  p.px = p.gx; p.py = p.gy;
+  S.cam.x = (p.px+0.5)*TS - W/2;
+  S.cam.y = (p.py+0.5)*TS - H/2;
+
+  S.quests = [
+    {n:'序章：前往東京廢墟', d:'調查輻射異常', done:false}
+  ];
+
+  showScreen('worldScreen');
+  updateHUD();
+  setTimeout(()=>{
+    toast('📍 新加坡 CODE 總部　—　接獲前往東京廢墟的調查任務', 3600);
+  }, 350);
+});
+
+/* ==========================================================
+   HUD
+   ========================================================== */
+function updateHUD(){
+  const p = S.player;
+  if(!p) return;
+  $('#hudName').textContent = p.name;
+  $('#hudLv').textContent = 'Lv.'+p.level;
+  $('#hudHp').style.width = (p.hp/p.maxHp*100)+'%';
+  $('#hudHpTxt').textContent = `${Math.max(0,Math.round(p.hp))}/${p.maxHp}`;
+  const mpPct = p.maxMp>0 ? (p.mp/p.maxMp*100) : 0;
+  $('#hudMp').style.width = mpPct+'%';
+  $('#hudMpTxt').textContent = p.maxMp>0 ? `${Math.round(p.mp)}/${p.maxMp}` : '精神力 0';
+  $('#hudAtk').textContent = p.atkBase;
+  $('#hudSpd').textContent = p.a.mspd;
+  $('#hudSight').textContent = p.a.sight;
+  $('#hudCoin').textContent = p.coin;
+  $('#hudShu').textContent = p.shu;
+}
+
+/* ==========================================================
+   移动与事件
+   ========================================================== */
+function canWalk(x,y){
+  if(x<0||y<0||x>=MW||y>=MH) return false;
+  return S.map.t[y][x].type !== 'water';
+}
+
+function tryMove(dx,dy){
+  const p = S.player;
+  if(!p || p.moving || S.screen!=='world') return;
+  if(S.modalOpen) return;
+
+  const nx = p.gx + dx, ny = p.gy + dy;
+  p.facing = dy<0 ? 'up' : dy>0 ? 'down' : dx<0 ? 'left' : 'right';
+
+  if(!canWalk(nx,ny)){
+    // 原地顶一下
+    return;
+  }
+
+  p.gx = nx; p.gy = ny;
+  p.moving = true;
+
+  setTimeout(()=>onStep(nx,ny), 90);
+}
+
+function onStep(x,y){
+  const tile = S.map.t[y][x];
+  const danger = tile.danger || 0;
+  const spawnRate = [0, 0.05, 0.15, 0.25, 0.40][danger] || 0;
+
+  if(Math.random() < spawnRate){
+    const mon = pick(MONSTERS[danger] || MONSTERS[1]);
+    startBattle(mon, danger);
+    return;
+  }
+
+  // 其它事件
+  const r = Math.random();
+  if(r < 0.22){
+    // 拾荒
+    const coin = ri(8, 30) * (danger+1);
+    S.player.coin += coin;
+    const mats = ['廢金屬','輻射塵埃','電路板','星核殘渣','醫療包'];
+    const mat = pick(mats);
+    addItem(mat, 1);
+    updateHUD();
+    toast(`🔍 拾荒：獲得 ${coin} 函夏幣 與「${mat}」×1`);
+  }
+  else if(r < 0.34){
+    npcEvent();
+  }
+  else if(r < 0.42 && danger>=2){
+    // 陷阱
+    const dmg = Math.max(1, Math.floor(S.player.maxHp*0.06));
+    S.player.hp = Math.max(1, S.player.hp - dmg);
+    updateHUD();
+    toast(`⚠️ 觸發陷阱！受到 ${dmg} 點傷害`);
+  }
+  else if(r < 0.46){
+    toast('🌀 你發現了一座傳送陣（尚未啟動）');
+  }
+}
+
+function npcEvent(){
+  const npcs = [
+    {n:'流浪商人', t:'「小夥子，要不要買點好東西？」', act:()=>{ S.player.coin += 20; return '商人塞給你 20 函夏幣當作見面禮。'; }},
+    {n:'廢墟拾荒者', t:'「東京那邊……別去。那裡有東西在動。」', act:()=>{ S.player.shu += 2; return '你從他的話語中獲得啟發，得到 2 塑。'; }},
+    {n:'CODE 通訊員', t:'「總部呼叫，訊號異常，星核讀數正在上升。」', act:()=>{ S.player.hp = Math.min(S.player.maxHp, S.player.hp + S.player.maxHp*0.1); return '通訊員替你做了緊急處理，恢復 10% 生命。'; }},
+    {n:'神秘少女', t:'「你也是被那道光吸引來的嗎……？」', act:()=>{ S.player.coin += 30; return '她留下 30 函夏幣後消失在霧中。'; }},
+  ];
+  const n = pick(npcs);
+  const res = n.act();
+  updateHUD();
+  showModal(`
+    <h3>${n.n}</h3>
+    <p style="text-align:center;color:#5A6B8C;font-size:13.5px;line-height:1.7;margin-bottom:14px">${n.t}</p>
+    <div style="background:#F5F8FC;border-radius:14px;padding:13px;font-size:13.5px;font-weight:700;text-align:center;color:#2E3A59;margin-bottom:6px">${res}</div>
+    <button class="modalClose" onclick="closeModal()">繼 續</button>
+  `);
+}
+
+function addItem(name, n){
+  const p = S.player;
+  const ex = p.bag.find(i=>i.n===name);
+  if(ex){ ex.c = Math.min(99, ex.c+n); }
+  else if(p.bag.length < 30){ p.bag.push({n:name, c:n}); }
+}
+
+/* ==========================================================
+   弹窗
+   ========================================================== */
+S.modalOpen = false;
+function showModal(html){
+  S.modalOpen = true;
+  $('#modalCard').innerHTML = html;
+  $('#modal').classList.add('on');
+}
+function closeModal(){
+  S.modalOpen = false;
+  $('#modal').classList.remove('on');
+}
+window.closeModal = closeModal;
+
+/* ==========================================================
+   角色卡 / 背包 / 任务
+   ========================================================== */
+$('#btnStat').addEventListener('click', ()=>{
+  const p = S.player;
+  const rows = ATTRS.map(a=>`<div class="statLine"><span>${a.n}塑</span><span>${p.a[a.k]}</span></div>`).join('');
+  showModal(`
+    <h3>角 色 卡</h3>
+    <div class="statLine"><span>代號</span><span>${p.name}</span></div>
+    <div class="statLine"><span>元素屬性</span><span>${p.elem==='nature'?'自然':'科技'}</span></div>
+    <div class="statLine"><span>等級</span><span>Lv.${p.level}</span></div>
+    <div class="statLine"><span>生命值</span><span>${Math.round(p.hp)} / ${p.maxHp}</span></div>
+    <div class="statLine"><span>精神力</span><span>${Math.round(p.mp)} / ${p.maxMp}</span></div>
+    <div class="statLine"><span>元素值</span><span>${Math.round(p.ep)} / ${p.maxEp}</span></div>
+    <div class="statLine"><span>可用塑</span><span>${p.shu}</span></div>
+    <div class="statLine"><span>武器</span><span>${p.weapon?p.weapon.name:'—'}</span></div>
+    <div style="height:10px"></div>
+    ${rows}
+    <button class="modalClose" onclick="closeModal()">關 閉</button>
+  `);
+});
+
+$('#btnBag').addEventListener('click', ()=>{
+  const p = S.player;
+  if(p.bag.length===0){
+    showModal(`<h3>背 包</h3><p style="text-align:center;color:#8794AB;font-size:13.5px;padding:22px 0">空空如也</p><button class="modalClose" onclick="closeModal()">關 閉</button>`);
+    return;
+  }
+  const rows = p.bag.map(i=>`<div class="statLine"><span>${i.n}</span><span>×${i.c}</span></div>`).join('');
+  showModal(`<h3>背 包（${p.bag.length}/30）</h3>${rows}<button class="modalClose" onclick="closeModal()">關 閉</button>`);
+});
+
+$('#btnQuest').addEventListener('click', ()=>{
+  const rows = S.quests.map(q=>`<div class="statLine"><span>${q.n}</span><span>${q.done?'已完成':'進行中'}</span></div>`).join('');
+  showModal(`<h3>任 務</h3>${rows || '<p style="text-align:center;color:#8794AB">暫無任務</p>'}<button class="modalClose" onclick="closeModal()">關 閉</button>`);
+});
+
+/* ==========================================================
+   键盘 / 方向键
+   ========================================================== */
+addEventListener('keydown', e=>{
+  if(S.screen!=='world' || S.modalOpen) return;
+  const k = e.key.toLowerCase();
+  if(k==='arrowup'||k==='w'){ e.preventDefault(); tryMove(0,-1); }
+  else if(k==='arrowdown'||k==='s'){ e.preventDefault(); tryMove(0,1); }
+  else if(k==='arrowleft'||k==='a'){ e.preventDefault(); tryMove(-1,0); }
+  else if(k==='arrowright'||k==='d'){ e.preventDefault(); tryMove(1,0); }
+});
+
+document.querySelectorAll('#dpad button[data-dir]').forEach(b=>{
+  b.addEventListener('click', ()=>{
+    const d = b.dataset.dir;
+    if(d==='up') tryMove(0,-1);
+    if(d==='down') tryMove(0,1);
+    if(d==='left') tryMove(-1,0);
+    if(d==='right') tryMove(1,0);
+  });
+});
+
+/* ==========================================================
+   战斗系统
+   ========================================================== */
+function rollMult(){
+  const r = Math.random();
+  if(r < 0.10) return 3;
+  if(r < 0.325) return 1;
+  if(r < 0.55) return 1.5;
+  if(r < 0.775) return 2;
+  return 2.5;
+}
+
+function calcDamage(atkShu, defShu){
+  const mult = rollMult();
+  const raw = atkShu * mult;
+  const defVal = Math.floor(defShu * 0.1);
+  let out = raw - defVal;
+  let halved = false;
+  if(raw <= defVal * 1.4){ out = out/2; halved = true; }
+  out = Math.floor(out);
+  if(raw > 0 && out <= 0) out = 1;
+  return {dmg: Math.max(0,out), mult, raw: Math.round(raw*10)/10, defVal, halved};
+}
+
+function startBattle(mon, danger){
+  const p = S.player;
+  const e = {
+    name: mon.n,
+    emo: mon.emo,
+    hp: mon.hp*20,
+    maxHp: mon.hp*20,
+    atk: mon.atk,
+    def: mon.def,
+    mspd: danger>=3 ? 6 : 3,
+    aspd: danger>=3 ? 5 : 2,
+    coin: ri(mon.coin[0], mon.coin[1]),
+    shu: danger===1?2:danger===2?5:danger===3?10:20,
+    danger,
+    state: {},
+    tangle: 0,
+  };
+  S.battle = {
+    e, round: 1, busy:false, over:false,
+    logs: []
+  };
+
+  $('#battlePName').textContent = p.name;
+  $('#battleEName').textContent = e.name;
+  $('#battleLog').innerHTML = '';
+  $('#pChamp').className = 'champ';
+  $('#eChamp').className = 'champ enemy';
+  refreshBattleBars();
+  showScreen('battleScreen');
+
+  blog(`⚔️ 遭遇 <b>${e.emo} ${e.name}</b>！`, '');
+  blog(`　生命 ${e.maxHp}　攻擊塑 ${e.atk}　防禦塑 ${e.def}`, 'miss');
+
+  if(!playerFirst()){
+    blog(`　敵人速度更快，搶得先手！`, 'crit');
+  }
+  setBattleButtons(true);
+}
+
+function playerFirst(){
+  const p = S.player;
+  const ps = p.a.aspd + p.a.mspd*0.5;
+  const es = S.battle.e.aspd + S.battle.e.mspd*0.5;
+  if(ps!==es) return ps>es;
+  if(p.a.sight !== 0) return true;
+  return true;
+}
+
+function refreshBattleBars(){
+  const p = S.player, e = S.battle.e;
+  const pp = clamp(p.hp/p.maxHp*100,0,100);
+  const ep = clamp(e.hp/e.maxHp*100,0,100);
+  $('#battlePHp').style.width = pp+'%';
+  $('#battleEHp').style.width = ep+'%';
+  $('#battlePHpTxt').textContent = `${Math.max(0,Math.round(p.hp))} / ${p.maxHp}`;
+  $('#battleEHpTxt').textContent = `${Math.max(0,Math.round(e.hp))} / ${e.maxHp}`;
+}
+
+function blog(html, cls=''){
+  const el = $('#battleLog');
+  const d = document.createElement('div');
+  if(cls) d.className = cls;
+  d.innerHTML = html;
+  el.appendChild(d);
+  el.scrollTop = el.scrollHeight;
+}
+
+function setBattleButtons(on){
+  document.querySelectorAll('#battleActions button').forEach(b=>b.disabled = !on);
+}
+
+$('#battleActions').addEventListener('click', e=>{
+  const btn = e.target.closest('button');
+  if(!btn) return;
+  if(!S.battle || S.battle.busy || S.battle.over) return;
+  const act = btn.dataset.act;
+  resolveTurn(act);
+});
+
+function doPlayerAttack(kind){
+  const p = S.player, e = S.battle.e;
+
+  let atkShu, defShu, label;
+  if(kind==='skill'){
+    const sk = p.skills[0];
+    if(p.ep < sk.cost){
+      blog(`⚠️ 元素值不足，無法施放「${sk.n}」`, 'miss');
+      return false;
+    }
+    p.ep -= sk.cost;
+    atkShu = Math.round((p.a.matk || p.a.patk) * sk.dmg);
+    defShu = Math.floor(e.def * 0.7);
+    label = `${sk.emo} ${sk.n}`;
+    if(sk.eff==='tangle') e.tangle = 2;
+  } else {
+    atkShu = p.atkBase;
+    defShu = e.def;
+    label = '普通攻擊';
+  }
+
+  // 闪避
+  const evade = Math.min(0.8, e.mspd*0.01);
+  const ignore = Math.random() < 0.10;
+  if(!ignore && Math.random() < evade){
+    blog(`💨 ${label} — 敵人閃避了！`, 'miss');
+    return true;
+  }
+
+  // 精神失败
+  if(p.maxMp>0 && p.mp < p.maxMp/2 && Math.random()<0.10){
+    blog(`😵 精神力不足，${label} 失敗！`, 'miss');
+    return true;
+  }
+
+  const r = calcDamage(atkShu, defShu);
+  e.hp -= r.dmg;
+  const critTag = r.mult>=2.5 ? ' crit' : '';
+  blog(`🗡️ 你使出 <b>${label}</b>：${atkShu} × ${r.mult} = ${r.raw}，減防 ${r.defVal} → <span class="dmg${critTag}">${r.dmg} 傷害</span>`, '');
+
+  // 二次攻击
+  const doubleRate = Math.min(1.0, p.a.aspd * (ri(1,10)/100));
+  if(Math.random() < doubleRate){
+    const r2 = calcDamage(atkShu, defShu);
+    e.hp -= r2.dmg;
+    blog(`⚡ 攻速觸發二次攻擊！額外 <span class="dmg">${r2.dmg} 傷害</span>`, '');
+  }
+
+  refreshBattleBars();
+  $('#pChamp').classList.add('attack');
+  $('#eChamp').classList.add('hit');
+  setTimeout(()=>{
+    $('#pChamp').classList.remove('attack');
+    $('#eChamp').classList.remove('hit');
+  }, 380);
+
+  return true;
+}
+
+function doEnemyAttack(){
+  const p = S.player, e = S.battle.e;
+
+  if(e.tangle > 0){
+    e.tangle--;
+    blog(`🌿 ${e.name} 被藤蔓纏繞，無法行動！`, 'miss');
+    return;
+  }
+
+  // 闪避
+  const evade = p.evade;
+  const ignore = Math.random() < 0.10;
+  if(!ignore && Math.random() < evade){
+    blog(`💨 ${e.name} 的攻擊被你閃避了！`, 'miss');
+    return;
+  }
+
+  const r = calcDamage(e.atk, p.a.pdef);
+  p.hp -= r.dmg;
+  blog(`💥 ${e.name} 攻擊：${e.atk} × ${r.mult} = ${r.raw}，減防 ${r.defVal} → <span class="crit">${r.dmg} 傷害</span>`, '');
+
+  refreshBattleBars();
+  $('#eChamp').classList.add('attack');
+  $('#pChamp').classList.add('hit');
+  setTimeout(()=>{
+    $('#eChamp').classList.remove('attack');
+    $('#pChamp').classList.remove('hit');
+  }, 380);
+}
+
+function resolveTurn(action){
+  const p = S.player, e = S.battle.e;
+  S.battle.busy = true;
+  setBattleButtons(false);
+
+  // 逃跑
+  if(action==='flee'){
+    const chasePenalty = e.danger>=4 ? 0.30 : e.danger>=3 ? 0.10 : 0;
+    const rate = Math.max(0, p.fleeRate - chasePenalty);
+    blog(`🏃 嘗試逃跑…… 成功率 ${Math.round(rate*100)}%`, '');
+    if(Math.random() < rate){
+      blog(`✅ 成功脫離戰鬥！`, 'heal');
+      setTimeout(()=>{
+        S.battle = null;
+        showScreen('worldScreen');
+        updateHUD();
+      }, 800);
+      return;
+    } else {
+      blog(`❌ 逃跑失敗！敵人獲得先手。`, 'crit');
+      setTimeout(()=>{
+        doEnemyAttack();
+        setTimeout(()=>checkBattleEnd(), 500);
+      }, 450);
+      return;
+    }
+  }
+
+  const pFirst = playerFirst();
+  const seq = pFirst ? ['p','e'] : ['e','p'];
+
+  let i = 0;
+  function step(){
+    if(S.battle.over) return;
+    if(i >= seq.length){ endRound(); return; }
+    const who = seq[i++];
+    if(who==='p'){
+      if(p.hp <= 0){ step(); return; }
+      if(!doPlayerAttack(action)){ // 元素不足
+        doPlayerAttack('attack');
+      }
+      setTimeout(()=>{ if(checkBattleEnd()) return; step(); }, 480);
+    } else {
+      if(e.hp <= 0){ step(); return; }
+      doEnemyAttack();
+      setTimeout(()=>{ if(checkBattleEnd()) return; step(); }, 480);
+    }
+  }
+  step();
+}
+
+function checkBattleEnd(){
+  const p = S.player, e = S.battle.e;
+  if(e.hp <= 0){
+    S.battle.over = true;
+    $('#eChamp').classList.add('dead');
+    blog(`🎉 <b>${e.name}</b> 被擊敗！`, 'heal');
+    setTimeout(()=>winBattle(), 900);
+    return true;
+  }
+  if(p.hp <= 0){
+    S.battle.over = true;
+    $('#pChamp').classList.add('dead');
+    blog(`💀 你倒下了……`, 'crit');
+    setTimeout(()=>loseBattle(), 900);
+    return true;
+  }
+  return false;
+}
+
+function endRound(){
+  S.battle.busy = false;
+  if(S.battle.over) return;
+  S.battle.round++;
+  setBattleButtons(true);
+  refreshBattleBars();
+}
+
+function winBattle(){
+  const p = S.player, e = S.battle.e;
+  p.coin += e.coin;
+  p.shu += e.shu;
+  blog(`🪙 獲得 ${e.coin} 函夏幣　✦ 獲得 ${e.shu} 塑`, 'heal');
+
+  // 掉落
+  if(Math.random()<0.30){
+    const mat = pick(['廢金屬','輻射塵埃','電路板','星核殘渣']);
+    addItem(mat,1);
+    blog(`📦 掉落材料：${mat} ×1`, '');
+  }
+
+  checkLevelUp();
+  updateHUD();
+
+  setTimeout(()=>{
+    S.battle = null;
+    showScreen('worldScreen');
+    updateHUD();
+  }, 1200);
+}
+
+function loseBattle(){
+  const p = S.player;
+  const loss = Math.floor(p.shu * 0.1);
+  p.shu = Math.max(0, p.shu - loss);
+  p.hp = Math.max(1, Math.floor(p.maxHp*0.3));
+
+  // 传回起始点
+  p.gx = S.map.start.x; p.gy = S.map.start.y;
+  p.px = p.gx; p.py = p.gy;
+
+  blog(`⚠️ 損失 ${loss} 塑，被傳回最近的傳送陣。`, 'crit');
+  updateHUD();
+
+  setTimeout(()=>{
+    S.battle = null;
+    showScreen('worldScreen');
+    updateHUD();
+    toast(`💀 戰敗！損失 ${loss} 塑，已傳回 CODE 總部`);
+  }, 1400);
+}
+
+function checkLevelUp(){
+  const p = S.player;
+  let guard = 0;
+  while(guard++ < 50){
+    const need = 5 * Math.ceil(p.level/10);
+    if(p.shu < need) break;
+    p.shu -= need;
+    p.level++;
+    p.maxHp += 20;
+    p.hp = Math.min(p.maxHp, p.hp + 20);
+    blog(`⭐ 升級！Lv.${p.level}`, 'heal');
+    toast(`⭐ 升級至 Lv.${p.level}！`);
+    if(p.level % 10 === 0){
+      blog(`🏛️ 已達境界門檻，需通過突破試煉。`, 'heal');
+    }
+  }
+}
+
+/* ==========================================================
+   开场
+   ========================================================== */
+showScreen('titleScreen');
+</script>
+</body>
+</html>
